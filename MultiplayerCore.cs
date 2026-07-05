@@ -1,8 +1,14 @@
-﻿using Core.Localization;
+using Shapez2Multiplayer.UI;
+using Shapez2Multiplayer.Networking;
+using Shapez2Multiplayer.Networking.Handlers;
+
+using Shapez2Multiplayer.Utilities;
+using Shapez2Multiplayer.Core.Models;
+using Core.Localization;
 using Cysharp.Threading.Tasks;
 using ENet;
 using Game.Core.Modding;
-using Shapez2Multiplayer.Packets;
+using Shapez2Multiplayer.Networking.Packets;
 using Steamworks;
 using Steamworks.Data;
 using System;
@@ -32,7 +38,7 @@ namespace Shapez2Multiplayer
                 JoinLobby(lobby);
             };
             ENet.Library.Initialize();
-            SteamNetworkingUtils.SendBufferSize = 1024 * 1024;
+            SteamNetworkingUtils.SendBufferSize = 2 * 1024 * 1024;
         }
         public static async Task JoinLobby(Lobby lobby)
         {
@@ -122,7 +128,7 @@ namespace Shapez2Multiplayer
             if (ENet && !(Hosting && socketManager.SocketManagers.Any(s => s is ENetSocketManager)))
             {
                 var server = new Host();
-                server.Create(new Address() { Port = 7777 }, 100);
+                server.Create(new Address() { Port = 7777 }, 100, 2);
                 if (Hosting)
                 {
                     socketManager.AddSocketManager(new ENetSocketManager(server));
@@ -279,8 +285,8 @@ namespace Shapez2Multiplayer
                 ConnectingDialog?.OnClosed.Unregister(DialogClosed);
                 ConnectingDialog?.Close();
                 ConnectingDialog = null;
-                ChunkedPacket.ChunkedPacketCache.Clear();
-                ChunkedPacket.HostChunkedPacketCache.Clear();
+                global::Shapez2Multiplayer.Networking.Handlers.ChunkedHandler.ChunkedPacketCache.Clear();
+                global::Shapez2Multiplayer.Networking.Handlers.ChunkedHandler.HostChunkedPacketCache.Clear();
                 Lobby?.Leave();
                 Lobby = null;
                 //if (serviceProfile != null) serviceDiscovery?.Unadvertise(serviceProfile);

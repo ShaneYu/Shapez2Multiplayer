@@ -1,7 +1,13 @@
-﻿using Game.Core.Research;
+using Shapez2Multiplayer.UI;
+using Shapez2Multiplayer.Networking;
+using Shapez2Multiplayer.Networking.Handlers;
+
+using Shapez2Multiplayer.Utilities;
+using Shapez2Multiplayer.Core.Models;
+using Game.Core.Research;
 using Game.HUD.QuestArea.PinnedShapes;
 using Game.Placement.Data;
-using Shapez2Multiplayer.Packets;
+using Shapez2Multiplayer.Networking.Packets;
 using System;
 using System.Linq;
 
@@ -22,15 +28,7 @@ namespace Shapez2Multiplayer
         public static void OnPlacementDataChanged(IPlacementData placementData, PlacementInputHolder placementInput)
         {
             var packet = new PlacementIndicatorDataPacket(placementData, placementInput);
-            var previousChunkedPackets = ChunkedPacket.ToSend.Where(c => c.Item3 == Packet.PlacementIndicatorData).Select(c => c.Item1.Id).Distinct().ToList();
             MultiplayerCore.SendToAll(packet);
-            if (packet.Result)
-            {
-                foreach (var chunkId in previousChunkedPackets)
-                {
-                    ChunkedPacket.Cancel(chunkId);
-                }
-            }
         }
         public static void OnResearchLinearUpgradeManagerChanged(ResearchLinearUpgradeId researchLinearUpgradeId, int level)
         {
