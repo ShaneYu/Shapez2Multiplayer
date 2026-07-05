@@ -4,7 +4,9 @@ using Shapez2Multiplayer.Networking.Handlers;
 
 using Shapez2Multiplayer.Utilities;
 using Shapez2Multiplayer.Core.Models;
+using System;
 using System.IO;
+using System.Threading;
 
 namespace Shapez2Multiplayer.Networking.Packets
 {
@@ -77,6 +79,9 @@ namespace Shapez2Multiplayer.Networking.Packets
 
         private static uint CurrentId = 0;
 
+        private const int MaxSendRetries = 20;
+        private const int SendRetryDelayMs = 50;
+
         public static void Send(byte[] data, IConnection sender, Packet packet)
         {
             var id = CurrentId++;
@@ -93,7 +98,25 @@ namespace Shapez2Multiplayer.Networking.Packets
                 var encoded = PacketExtensions.Encode(chunk);
                 if (encoded != null)
                 {
-                    sender.Send(encoded, Packet.Chunked, DeliveryMethod.ReliableOrdered);
+                    bool sent = false;
+                    for (int attempt = 0; attempt < MaxSendRetries; attempt++)
+                    {
+                        sent = sender.Send(encoded, Packet.Chunked, DeliveryMethod.ReliableOrdered);
+                        if (sent) break;
+                        // Send buffer full: flush the connection to force Steam to transmit
+                        // buffered data immediately, then wait briefly before retrying.
+                        Shapez2Multiplayer.logger.Warning.Log($"Chunked packet {id} chunk {index}/{total}: send buffer full, flushing (attempt {attempt + 1}/{MaxSendRetries})");
+                        sender.Flush();
+                        Thread.Sleep(SendRetryDelayMs);
+                    }
+                    if (!sent)
+                    {
+                        Shapez2Multiplayer.logger.Error.Log($"Chunked packet {id}: chunk {index}/{total} failed after {MaxSendRetries} retries. Sending cancel.");
+                        var cancel = new ChunkedPacket(id, true);
+                        var cancelEncoded = PacketExtensions.Encode(cancel);
+                        if (cancelEncoded != null) sender.Send(cancelEncoded, Packet.Chunked, DeliveryMethod.ReliableOrdered);
+                        return;
+                    }
                 }
                 index++;
             }

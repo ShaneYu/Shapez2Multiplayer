@@ -52,13 +52,20 @@ namespace Shapez2Multiplayer.Networking
       Connection.Close();
     }
 
+    public bool Flush()
+    {
+      // Forces Steam to transmit all queued outgoing messages immediately,
+      // freeing send buffer space. Essential when chunked sends overflow the buffer.
+      return Connection.Flush() == Steamworks.Result.OK;
+    }
+
     public bool Send(byte[] data, Packet type, DeliveryMethod deliveryMethod)
     {
       var compressed = LZ4Pickler.Pickle(data);
 
       if (compressed.Length > ChunkedPacket.ChunkThreshold)
       {
-        Shapez2Multiplayer.logger.Warning.Log($"Packet too large, sending as chunked");
+        Shapez2Multiplayer.logger.Warning.Log($"Packet too large ({compressed.Length} bytes), sending as chunked");
         ChunkedPacket.Send(compressed, this, type);
         return true;
       }
@@ -66,12 +73,20 @@ namespace Shapez2Multiplayer.Networking
       var sendFlags = deliveryMethod == DeliveryMethod.Unreliable ? SendType.Unreliable : SendType.Reliable;
       var result = Connection.SendMessage(compressed, sendFlags);
 
-      if (result != Steamworks.Result.OK)
+      if (result == Steamworks.Result.LimitExceeded)
       {
-        Shapez2Multiplayer.logger.Warning.Log($"Failed to send steam packet with error {result}");
+        // Send buffer full – caller should back off and retry
+        Shapez2Multiplayer.logger.Warning.Log($"Steam send buffer full (LimitExceeded) for packet type {type}");
+        return false;
       }
 
-      return result == Steamworks.Result.OK;
+      if (result != Steamworks.Result.OK)
+      {
+        Shapez2Multiplayer.logger.Warning.Log($"Failed to send steam packet type {type} with error {result}");
+        return false;
+      }
+
+      return true;
     }
 
     public static implicit operator Connection(SteamConnection connection) => connection.Connection;

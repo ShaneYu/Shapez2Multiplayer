@@ -18,6 +18,8 @@ namespace Shapez2Multiplayer.Networking
 
         public void Close();
         public bool Send(byte[] data, Packet type, DeliveryMethod deliveryMethod);
+        /// <summary>Flush any buffered outgoing messages immediately. Returns false if not supported or failed.</summary>
+        public bool Flush();
     }
 }
 

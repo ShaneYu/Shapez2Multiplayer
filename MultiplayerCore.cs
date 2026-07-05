@@ -38,7 +38,7 @@ namespace Shapez2Multiplayer
                 JoinLobby(lobby);
             };
             ENet.Library.Initialize();
-            SteamNetworkingUtils.SendBufferSize = 2 * 1024 * 1024;
+            SteamNetworkingUtils.SendBufferSize = 32 * 1024 * 1024; // 32 MB to handle large savegame chunked transfers
         }
         public static async Task JoinLobby(Lobby lobby)
         {

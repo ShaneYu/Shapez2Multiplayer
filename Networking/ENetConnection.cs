@@ -65,6 +65,9 @@ namespace Shapez2Multiplayer.Networking
             Peer.Disconnect(0);
         }
 
+        // ENet flushes automatically in its service loop; no explicit flush needed.
+        public bool Flush() => true;
+
         public bool Send(byte[] data, Packets.Packet type, DeliveryMethod deliveryMethod)
         {
             var compressed = LZ4Pickler.Pickle(data);
