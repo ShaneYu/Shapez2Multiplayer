@@ -62,14 +62,25 @@ namespace Shapez2Multiplayer.UI
         }
         public bool TryGetCursor(PlayerIdentity identity, out HUDCursor cursor)
         {
+            if (identity.UniversalId == 0 ||
+                (MultiplayerCore.connectionManager != null &&
+                 MultiplayerCore.connectionManager.ConnectionManager != null &&
+                 MultiplayerCore.connectionManager.ConnectionManager.Connection != null &&
+                 identity.UniversalId == MultiplayerCore.connectionManager.ConnectionManager.Connection.UniversalId))
+            {
+                cursor = GetOrAddHostCursor();
+                return true;
+            }
+
             foreach (var c in Cursors)
             {
-                if (c.Identity.UniversalId == identity.UniversalId)
+                if (c.Identity != null && c.Identity.UniversalId == identity.UniversalId)
                 {
                     cursor = c;
                     return true;
                 }
             }
+
             cursor = null;
             return false;
         }

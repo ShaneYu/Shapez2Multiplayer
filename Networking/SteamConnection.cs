@@ -26,9 +26,10 @@ namespace Shapez2Multiplayer.Networking
       }
     }
 
-    public SteamConnection(Connection connection)
+    public SteamConnection(Connection connection, bool host = false)
     {
       Connection = connection;
+      UniversalId = host ? 0 : MultiplayerCore.CurrentUniversalId++;
       _identity = new PlayerIdentity
       {
         Id = Id,
@@ -42,7 +43,7 @@ namespace Shapez2Multiplayer.Networking
       set => Connection.Id = value;
     }
 
-    public uint UniversalId { get; } = MultiplayerCore.CurrentUniversalId++;
+    public uint UniversalId { get; }
     public int Ping => Connection.QuickStatus().Ping;
 
     public string Name => NameCache.GetValueOrDefault(Id, $"Player {UniversalId}");

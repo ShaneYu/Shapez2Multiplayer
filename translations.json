@@ -1,4 +1,4 @@
-﻿{
+{
   "en-US": {
     "menu.multiplayer.title": "MULTIPLAYER",
     "menu.multiplayer.refresh": "REFRESH",
@@ -12,6 +12,7 @@
     "multiplayer.stophosting": "STOP HOSTING",
     "multiplayer.inlobby": "IN LOBBY",
     "multiplayer.kick": "KICK",
+    "multiplayer.goto": "GO TO",
     "multiplayer.disconnected-dialog.title": "DISCONNECTED",
     "multiplayer.disconnected-dialog.description-timedout": "Timed out",
     "multiplayer.disconnected-dialog.description-lostconnection": "Lost connection",

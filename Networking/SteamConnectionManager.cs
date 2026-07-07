@@ -30,7 +30,7 @@ namespace Shapez2Multiplayer.Networking
         public override void OnConnected(ConnectionInfo info)
         {
             base.OnConnected(info);
-            Connection = new SteamConnection(base.Connection);
+            Connection = new SteamConnection(base.Connection, true);
             new Friend(info.Identity.SteamId).RequestInfoAsync().ContinueWith(_ => SteamConnection.NameCache[base.Connection.Id] = new Friend(info.Identity.SteamId).Name);
             ConnectedEvent();
         }

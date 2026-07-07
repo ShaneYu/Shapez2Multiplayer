@@ -27,7 +27,7 @@ namespace Shapez2Multiplayer.Networking
         {
             this.host = host;
             this.peer = peer;
-            Connection = new ENetConnection(peer);
+            Connection = new ENetConnection(peer, true);
         }
 
         public void Close()

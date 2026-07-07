@@ -38,7 +38,10 @@ namespace Shapez2Multiplayer.UI
             {
                 foreach (var connection in MultiplayerCore.connectionManager.Connections)
                 {
-                    AddPlayer(connection);
+                    if (connection.UniversalId != MultiplayerCore.connectionManager.UniversalId)
+                    {
+                        AddPlayer(connection);
+                    }
                 }
             }
         }
@@ -83,13 +86,23 @@ namespace Shapez2Multiplayer.UI
             PingTextRect.offsetMax = new Vector2(-20, -20);
             playerEntry.PingText = PingText;
 
+            HUDButton GoToButton = UIFactory.AddButton(PlayerObject.transform, playerEntry);
+            GoToButton.name = "GoToButton";
+            GoToButton.transform.SetParent(PlayerObject.transform);
+            RectTransform GoToButtonRect = GoToButton.GetComponent<RectTransform>();
+            GoToButtonRect.anchorMin = new Vector2(0.6f, 0);
+            GoToButtonRect.anchorMax = new Vector2(0.8f, 1);
+            GoToButtonRect.offsetMin = new Vector2(20, 20);
+            GoToButtonRect.offsetMax = new Vector2(-8, -20);
+            playerEntry.GoToButton = GoToButton;
+
             HUDButton KickButton = UIFactory.AddButton(PlayerObject.transform, playerEntry);
             KickButton.name = "KickButton";
             KickButton.transform.SetParent(PlayerObject.transform);
             RectTransform KickButtonRect = KickButton.GetComponent<RectTransform>();
-            KickButtonRect.anchorMin = new Vector2(0.6f, 0);
+            KickButtonRect.anchorMin = new Vector2(0.8f, 0);
             KickButtonRect.anchorMax = Vector2.one;
-            KickButtonRect.offsetMin = new Vector2(20, 20);
+            KickButtonRect.offsetMin = new Vector2(8, 20);
             KickButtonRect.offsetMax = new Vector2(-20, -20);
             playerEntry.KickButton = KickButton;
             this.GetDependencyResolver().Inject(playerEntry);

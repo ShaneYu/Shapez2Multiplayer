@@ -44,6 +44,18 @@ namespace Shapez2Multiplayer.Networking
         public void OnConnected()
         {
             Shapez2Multiplayer.logger.Info?.Log("Connected to host!");
+            if (ConnectionManager.Connection != null)
+            {
+                var hostIdentity = ConnectionManager.Connection.Identity;
+                Shapez2Multiplayer.logger.Info?.Log($"[OnConnected] Host Identity resolved: UniversalId={hostIdentity.UniversalId}, Name='{hostIdentity.Name}'");
+                if (!Connections.Contains(hostIdentity))
+                {
+                    Connections.Add(hostIdentity);
+                    ConnectionsDict[hostIdentity.UniversalId] = hostIdentity;
+                    OnOtherPlayerConnected(hostIdentity);
+                    Shapez2Multiplayer.logger.Info?.Log("[OnConnected] Added Host Identity to Connections list.");
+                }
+            }
         }
 
         public void OnDisconnected(DisconnectReason reason)
@@ -55,7 +67,10 @@ namespace Shapez2Multiplayer.Networking
         public void OnOtherPlayerConnected(PlayerIdentity connection)
         {
             OtherPlayerConnected?.Invoke(connection);
-            HUDMultiplayerPausePanel.instance?.AddPlayer(connection);
+            if (connection.UniversalId != UniversalId)
+            {
+                HUDMultiplayerPausePanel.instance?.AddPlayer(connection);
+            }
             if (connection.UniversalId != UniversalId && FinishedConnecting)
             {
                 PlayersDrawers.Add(connection.UniversalId, Shapez2Multiplayer.CreateOtherPlayerEntityPlacementDrawer());
